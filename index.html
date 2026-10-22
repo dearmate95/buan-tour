@@ -154,7 +154,7 @@ function geocodePlace(p){
   const base=(p.roadAddress||p.address).replace(/\s+주\d+동$/,'');
   const queries=[base,p.jibunAddress||base,base.replace(/^전북특별자치도\s*/,''),base.replace(/^전북특별자치도/,'전라북도')];
   for(const query of [...new Set(queries)]){
-   const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;clearTimeout(timer);resolve(v)}};const timer=setTimeout(()=>finish(null),5000);try{naver.maps.Service.geocode({query},(status,response)=>{const a=response?.v2?.addresses?.[0]||response?.addresses?.[0];finish(a||null)})}catch{finish(null)}});
+   const result=await new Promise(resolve=>{let done=false;const finish=v=>{if(!done){done=true;clearTimeout(timer);resolve(v)}};const timer=setTimeout(()=>finish(null),5000);try{naver.maps.Service.geocode({query},(status,response)=>{const a=response?.v2?.addresses?.[0]||response?.addresses?.[0];if(!a)console.warn('Buan geocoding response',status,JSON.stringify(response));finish(a||null)})}catch(error){console.error('Buan geocoding error',error.message);finish(null)}});
    if(result&&Number.isFinite(Number(result.y))&&Number.isFinite(Number(result.x))){p.roadAddress=result.roadAddress||p.roadAddress;p.jibunAddress=result.jibunAddress||p.jibunAddress;p.addressResolved=true;const c={lat:Number(result.y),lng:Number(result.x)};coordinateCache.set(p.id,c);updateAddressBlocks(p);return c;}
   }
   updateAddressBlocks(p);return coordinateCache.get(p.id)||null;
