@@ -192,7 +192,16 @@ async function renderDayMap(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fit-day-map')fitDayMap();if(b.dataset.dayMapPlace){const c=coordinateCache.get(b.dataset.dayMapPlace);if(c&&dayRouteMap){dayRouteMap.setCenter(new naver.maps.LatLng(c.lat,c.lng));dayRouteMap.setZoom(14,false)}else toast('이 장소의 위치를 아직 확인하지 못했습니다.')}});
 window.addEventListener('resize',()=>{if(dayRouteMap)fitDayMap()});
 window.navermap_authFailure=()=>showMapError('Key ID와 등록된 Web 서비스 URL, Dynamic Map·Geocoding 선택을 확인해 주세요.');
-window.initNaverMap=()=>{try{if(!window.naver?.maps)throw new Error('SDK');clearTimeout(mapTimer);loadingMap=false;naverMap=new naver.maps.Map('naver-map',{center:new naver.maps.LatLng(35.731,126.733),zoom:11,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.RIGHT_BOTTOM},scrollWheel:false});$('#map-placeholder').hidden=true;setMapState('연결됨','ready');$('#map-help').textContent='지도가 연결되었습니다. 장소를 눌러 확인하세요.';selectPlace(selectedPlace,false);renderDayMap();warmDestinationCoordinates()}catch(error){console.error('Buan map init',error.message);showMapError('지도를 초기화하지 못했습니다. Maps 설정과 네트워크를 확인해 주세요.')}};
+window.buildBuanMaps=()=>{try{if(!window.naver?.maps)throw new Error('SDK');clearTimeout(mapTimer);loadingMap=false;naverMap=new naver.maps.Map('naver-map',{center:new naver.maps.LatLng(35.731,126.733),zoom:11,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.RIGHT_BOTTOM},scrollWheel:false});$('#map-placeholder').hidden=true;setMapState('연결됨','ready');$('#map-help').textContent='지도가 연결되었습니다. 장소를 눌러 확인하세요.';selectPlace(selectedPlace,false);renderDayMap();warmDestinationCoordinates()}catch(error){console.error('Buan map init',error.message);showMapError('지도를 초기화하지 못했습니다. Maps 설정과 네트워크를 확인해 주세요.')}};
+window.initNaverMap=()=>{
+ const start=Date.now();
+ function ready(){
+  if(window.naver?.maps?.Map&&window.naver?.maps?.Service?.geocode){window.buildBuanMaps();return}
+  if(Date.now()-start>12000){showMapError('지도 구성요소를 불러오지 못했습니다. 새로고침해 다시 시도해 주세요.');return}
+  setTimeout(ready,100);
+ }
+ setTimeout(ready,0);
+};
 function isWebMapEnvironment(protocol=location.protocol){return protocol==='http:'||protocol==='https:'}
 function configuredMapKey(){return DEFAULT_MAP_KEY}
 function showLocalMapHelp(){setMapState('파일로 실행 중');$('#map-placeholder').hidden=false;$('#map-placeholder-title').textContent='웹주소로 열면 지도를 연결할 수 있어요';$('#map-placeholder-copy').textContent='Key ID는 준비되어 있습니다. HTML을 올린 HTTPS 웹주소를 등록한 뒤 열어 주세요. 일정·준비물과 지도·정보 링크는 지금도 이용할 수 있습니다.';$('#map-help').textContent='다운로드 파일로 실행 중 · 지도 연결 설정에서 웹주소 등록 방법을 확인하세요.'}
