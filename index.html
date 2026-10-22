@@ -88,7 +88,7 @@ let toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),4300)}
 const places=DATA?.places||[];const placeMap=new Map(places.map(p=>[p.id,p]));const routes=DATA?.routes||[];
 const placeGroupLabel={official:'공식 일정',host:'노션 추천',extra:'추가 제안'};
-function searchUrl(p){return 'https://map.naver.com/p/search/'+encodeURIComponent([p.searchQuery||p.name,p.address||'전북 부안'].join(' '))}
+function searchUrl(p){return 'https://map.naver.com/p/search/'+encodeURIComponent(p.name)}
 function placeButton(id){const p=placeMap.get(id);return p?`<button class="place-link" data-place="${esc(id)}">${esc(p.name)}</button>`:''}
 function sourceLink(url,label='공식 자료'){return `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`}
 function externalPlace(p,label='지도·정보'){return `<a class="btn small" href="${esc(searchUrl(p))}" target="_blank" rel="noopener noreferrer">${icon('external')}${esc(label)}</a>`}
