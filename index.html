@@ -49,7 +49,10 @@ html{scroll-padding-top:94px}body{font-size:16px;line-height:1.75}h1,h2,h3{color
 .map-shell,.day-map-panel,#day-route-map{position:relative;z-index:0;isolation:isolate}
 .topbar{z-index:40;isolation:isolate}
 .topbar .nav{z-index:1}
-</style></head>
+<style>
+.map-float { display: none !important; }
+</style>
+</head>
 <body>
 <header class="topbar"><div class="wrap"><a class="brand" href="#map-area"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 12c3-7 8-8 12-8" fill="none" stroke="#5a7a68" stroke-width="2"/><path d="M17 12C9 5 8 8 17 12" fill="#5a7a68"/><circle cx="15" cy="23" r="10" fill="#c68c60"/><circle cx="30" cy="28" r="6" fill="#d6a67f"/></svg></span><span><span class="eyebrow">DEARMATE FIELD NOTES</span><b>부안 기록여행</b></span></a><button type="button" id="mobile-menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-navigation"><span aria-hidden="true">☰</span></button><nav class="nav" id="main-navigation" aria-label="주요 메뉴"><a href="#schedule">일정</a><a href="#routes">추천 코스</a><a href="#places" class="mobile-hide">장소</a><a href="#content" class="mobile-hide">카드뉴스</a><a href="#packing">준비물</a><a href="#weather">날씨</a><button class="btn small ghost print-btn" data-action="print"><i data-icon="print"></i> 인쇄</button><button type="button" id="device-view-menu-toggle" class="btn small view-mode-toggle">PC버전으로 보기</button></nav></div></header>
 <main class="wrap">
