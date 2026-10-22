@@ -110,13 +110,15 @@ const events25=[
 ];
 let currentDay='24';
 const addressOverrides={
+ 'ref-market':{roadAddress:'전북특별자치도 부안군 보안면 만회길 10 주3동',jibunAddress:'전북특별자치도 부안군 보안면 남포리 120'},
+ 'lodging':{roadAddress:'전북특별자치도 부안군 하서면 용와1길 57-11',jibunAddress:'전북특별자치도 부안군 하서면 석상리 793-1'},
  'meeting':{jibunAddress:'전북특별자치도 부안군 부안읍 선은리 547-1'},
  'gaeam-food':{roadAddress:'전북특별자치도 부안군 상서면 부안로 1567',jibunAddress:'전북특별자치도 부안군 상서면 감교리 753-4'},
  'hakdang':{jibunAddress:'전북특별자치도 부안군 부안읍 봉덕리 669-12'},
  'sigor':{jibunAddress:'전북특별자치도 부안군 부안읍 봉덕리 486-1'}
 };
 for(const p of places){Object.assign(p,addressOverrides[p.id]||{});if(!p.roadAddress&&!/리 \d/.test(p.address||''))p.roadAddress=p.address;}
-function addressBlock(p){return `<div class="event-address" data-address-for="${esc(p.id)}"><div><b>도로명</b> <span>${esc(p.roadAddress||'확인 중')}</span></div><div><b>지번</b> <span>${esc(p.jibunAddress||'주소 조회 중 · 미확인')}</span></div></div>`}
+function addressBlock(p){return `<div class="event-address" data-address-for="${esc(p.id)}"><div><b>도로명</b> <span>${esc(p.roadAddress||'확인 중')}</span></div><div><b>지번</b> <span>${esc(p.jibunAddress||'지번주소 확인 필요')}</span></div></div>`}
 function updateAddressBlocks(p){document.querySelectorAll('[data-address-for="'+p.id+'"]').forEach(el=>el.outerHTML=addressBlock(p))}
 function renderEvents(){for(const day of ['24','25']){$('#day-'+day).innerHTML=(day==='24'?events24:events25).map((e,i)=>`<article class="event"><time class="event-time">${esc(e.t)}</time><details class="event-details" ${i===0?'open':''}><summary>${esc(e.title)}</summary><div class="event-body"><p>${esc(e.text)}</p>${e.place?`<p>${placeButton(e.place)} ↗</p>${addressBlock(placeMap.get(e.place))}`:''}${e.link?'<p><a href="#routes">2일차 코스 비교하기 →</a></p>':''}${e.place?`<div class="row">${externalPlace(placeMap.get(e.place))}<button class="btn small" data-directions="${esc(e.place)}">${icon('route')}내 위치 길찾기</button></div>`:''}</div></details></article>`).join('')}}
 function updateExpandLabel(){const list=$$('#day-'+currentDay+' details');const all=list.every(d=>d.open);$('#toggle-events span').textContent=all?'모두 접기':'모두 펼치기'}
