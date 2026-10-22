@@ -180,7 +180,7 @@ async function renderDayMap(){
  $('#day-map-title').textContent=currentDay==='24'?'토요일 · 공식 일정 동선':'일요일 · '+(selectedRoute?(routes.find(r=>r.id===selectedRoute)?.title||'선택한 비교 코스'):'공식 장소만 표시');
  $('#day-map-stops').innerHTML=list.map((p,i)=>`<button type="button" data-day-map-place="${esc(p.id)}">${i+1}. ${esc(p.name)}</button>`).join('');
  if(!naverMap||!window.naver?.maps){$('#day-map-status').textContent='네이버지도 연결 후 동선을 표시합니다.';return}
- if(!dayRouteMap)dayRouteMap=new naver.maps.Map(host,{center:naverMap.getCenter(),zoom:11,zoomControl:true,scrollWheel:false});
+ if(!dayRouteMap)dayRouteMap=new naver.maps.Map(host,{center:naverMap.getCenter(),zoom:11,zoomControl:true,scrollWheel:true});
  dayMapItems.forEach(item=>item.setMap(null));dayMapItems=[];dayMapPoints=[];if(dayMapInfo)dayMapInfo.close();
  $('#day-map-status').textContent='장소 위치를 확인하고 있습니다.';
  const coords=await Promise.all(list.map(p=>coordinateCache.has(p.id)?Promise.resolve(coordinateCache.get(p.id)):geocodePlace(p)));
@@ -197,7 +197,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='day-map-route')return;s
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fit-day-map')fitDayMap();if(b.dataset.dayMapPlace){const c=coordinateCache.get(b.dataset.dayMapPlace);if(c&&dayRouteMap){dayRouteMap.setCenter(new naver.maps.LatLng(c.lat,c.lng));dayRouteMap.setZoom(14,false)}else toast('이 장소의 위치를 아직 확인하지 못했습니다.')}});
 window.addEventListener('resize',()=>{if(dayRouteMap)fitDayMap()});
 window.navermap_authFailure=()=>showMapError('Key ID와 등록된 Web 서비스 URL, Dynamic Map·Geocoding 선택을 확인해 주세요.');
-window.buildBuanMaps=()=>{try{if(!window.naver?.maps)throw new Error('SDK');clearTimeout(mapTimer);loadingMap=false;naverMap=new naver.maps.Map('naver-map',{center:new naver.maps.LatLng(35.731,126.733),zoom:11,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.RIGHT_BOTTOM},scrollWheel:false});$('#map-placeholder').hidden=true;setMapState('연결됨','ready');$('#map-help').textContent='지도가 연결되었습니다. 장소를 눌러 확인하세요.';selectPlace(selectedPlace,false);renderDayMap();warmDestinationCoordinates()}catch(error){console.error('Buan map init',error.message);showMapError('지도를 초기화하지 못했습니다. Maps 설정과 네트워크를 확인해 주세요.')}};
+window.buildBuanMaps=()=>{try{if(!window.naver?.maps)throw new Error('SDK');clearTimeout(mapTimer);loadingMap=false;naverMap=new naver.maps.Map('naver-map',{center:new naver.maps.LatLng(35.731,126.733),zoom:11,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.RIGHT_BOTTOM},scrollWheel:true});$('#map-placeholder').hidden=true;setMapState('연결됨','ready');$('#map-help').textContent='지도가 연결되었습니다. 장소를 눌러 확인하세요.';selectPlace(selectedPlace,false);renderDayMap();warmDestinationCoordinates()}catch(error){console.error('Buan map init',error.message);showMapError('지도를 초기화하지 못했습니다. Maps 설정과 네트워크를 확인해 주세요.')}};
 window.initNaverMap=()=>{
  const start=Date.now();
  function ready(){
