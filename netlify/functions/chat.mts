@@ -215,8 +215,11 @@ export default async (req: Request, context: Context) => {
     const res = await callOpenAI(buildInstructions(site), [...history, { role: "user", content: question }])
     if (!res.ok) {
       // 질문 내용은 기록하지 않고 상태 코드만 남김
-      console.error("OpenAI 오류", res.status)
-      return res.status === 429 ? json({ error: "upstream_busy" }, 429) : json({ error: "upstream_error" }, 502)
+      // 원인 파악용으로 OpenAI 상태 코드와 오류 코드만 남김(질문·키는 포함하지 않음)
+      const err = await res.json().catch(() => ({}))
+      const upstream = { status: res.status, code: String(err?.error?.code ?? err?.error?.type ?? "unknown").slice(0, 60) }
+      console.error("OpenAI 오류", upstream.status, upstream.code)
+      return res.status === 429 ? json({ error: "upstream_busy", upstream }, 429) : json({ error: "upstream_error", upstream }, 502)
     }
     const data = await res.json()
     const parsed = JSON.parse(readOutputText(data) || "{}")
