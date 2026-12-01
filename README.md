@@ -12,7 +12,7 @@
 | 이름 | 필수 | 설명 |
 |---|---|---|
 | `OPENAI_API_KEY` | 예 | OpenAI API 키. **Secret**으로 표시하고 Scope에 **Functions**를 포함합니다. 코드나 저장소에는 넣지 않습니다. |
-| `OPENAI_MODEL` | 아니오 | 기본값 `gpt-5-mini` |
+| `OPENAI_MODEL` | 아니오 | 기본값 `gpt-6.2-sol` |
 | `OPENAI_REASONING_EFFORT` | 아니오 | 기본값 `minimal`. 모델이 지원하지 않으면 자동으로 빼고 다시 요청합니다. |
 
 환경변수를 바꾼 뒤에는 다시 배포해야 적용됩니다.

@@ -6,7 +6,7 @@ import vm from "node:vm"
 import type { Config, Context } from "@netlify/functions"
 
 // ── 설정값 (Netlify 환경변수로 바꿀 수 있음) ────────────────────────────
-const DEFAULT_MODEL = "gpt-5-mini" // 저렴한 소형 모델. OPENAI_MODEL 로 교체 가능
+const DEFAULT_MODEL = "gpt-6.2-sol" // 기본 모델. Netlify 환경변수 OPENAI_MODEL 로 교체 가능
 const MAX_QUESTION_CHARS = 300 // 질문 1개 최대 글자 수
 const MAX_HISTORY = 6 // 함께 보낼 이전 대화 수
 const MAX_OUTPUT_TOKENS = 900 // 답변 최대 토큰(추론 토큰 포함)
