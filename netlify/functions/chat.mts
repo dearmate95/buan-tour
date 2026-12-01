@@ -129,7 +129,8 @@ const ANSWER_SCHEMA = {
 
 // ── OpenAI Responses API 호출 ──────────────────────────────────────────
 async function callOpenAI(instructions: string, input: { role: string; content: string }[]) {
-  const apiKey = Netlify.env.get("OPENAI_API_KEY")
+  // 복사 과정에서 붙은 공백·따옴표 제거
+  const apiKey = (Netlify.env.get("OPENAI_API_KEY") ?? "").trim().replace(/^["']|["']$/g, "")
   const baseUrl = (Netlify.env.get("OPENAI_BASE_URL") || "https://api.openai.com/v1").replace(/\/$/, "")
   const model = Netlify.env.get("OPENAI_MODEL") || DEFAULT_MODEL
   const effort = Netlify.env.get("OPENAI_REASONING_EFFORT") ?? "minimal" // 빈 값이면 추론 옵션 생략
