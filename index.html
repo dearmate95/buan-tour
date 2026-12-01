@@ -53,6 +53,55 @@ html{scroll-padding-top:94px}body{font-size:16px;line-height:1.75}h1,h2,h3{color
 <style id="hide-map-connection-label">
 .map-float { display: none !important; }
 </style>
+<style>
+/* ── 여행 길잡이 캐릭터 챗봇 ── */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.guide-chat{position:fixed;right:20px;bottom:20px;z-index:60;font-family:var(--font);transition:right .25s,left .25s}
+.guide-chat.avoid-map{right:auto;left:20px}
+.guide-chat-fab{width:60px;height:60px;border-radius:50%;border:2px solid var(--paper);background:var(--cream);box-shadow:0 6px 22px #173b5733;cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .2s}
+.guide-chat-fab:hover{transform:translateY(-2px)}
+.guide-chat-fab:focus-visible,.guide-chat-panel button:focus-visible,.guide-chat-panel a:focus-visible,.guide-chat-panel input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.guide-chat-fab svg{width:46px;height:46px}
+.guide-chat-hint{position:absolute;right:70px;bottom:12px;white-space:nowrap;background:var(--ink);color:#fff;font-size:13px;padding:8px 12px;border-radius:12px 12px 2px 12px;box-shadow:0 6px 18px #0002;animation:guide-pop .3s ease-out}
+.guide-chat.avoid-map .guide-chat-hint{right:auto;left:70px;border-radius:12px 12px 12px 2px}
+.guide-chat-panel{position:absolute;right:0;bottom:74px;width:min(380px,calc(100vw - 40px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 48px #173b5733;overflow:hidden;animation:guide-pop .2s ease-out}
+.guide-chat.avoid-map .guide-chat-panel{right:auto;left:0}
+.guide-chat-panel[hidden]{display:none}
+.guide-chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--cream);border-bottom:1px solid var(--line)}
+.guide-chat-head svg{width:34px;height:34px;flex:none}
+.guide-chat-head b{display:block;color:var(--ink);font-size:15px}
+.guide-chat-head small{color:var(--muted);font-size:12px}
+.guide-chat-close{margin-left:auto;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+.guide-chat-close:hover{background:#173b570f}
+.guide-chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.guide-msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.guide-msg.bot{align-self:flex-start;background:var(--cream);color:var(--ink);border-top-left-radius:4px}
+.guide-msg.user{align-self:flex-end;background:var(--ink);color:#fff;border-top-right-radius:4px}
+.guide-msg small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.guide-msg.typing{color:var(--muted)}
+.guide-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.guide-chip{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.guide-chip:hover{border-color:var(--green);color:var(--green)}
+.guide-chat-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-top:1px solid var(--line);scrollbar-width:none}
+.guide-chat-quick .guide-chip{flex:none}
+.guide-chat-form{display:flex;gap:8px;padding:10px 14px 6px}
+.guide-chat-form input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.guide-chat-form button{height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.guide-chat-form button:disabled{opacity:.5;cursor:wait}
+.guide-chat-note{margin:0;padding:0 14px 10px;color:var(--muted);font-size:11.5px;line-height:1.5}
+@keyframes guide-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:620px){
+ .guide-chat{right:14px;bottom:14px}
+ .guide-chat.avoid-map{left:14px}
+ .guide-chat-fab{width:54px;height:54px}
+ .guide-chat-fab svg{width:42px;height:42px}
+ .guide-chat-panel{position:fixed;left:0;right:0;bottom:0;width:auto;height:min(78vh,600px);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .guide-chat.avoid-map .guide-chat-panel{left:0;right:0}
+ .guide-chat-hint{right:64px}
+}
+@media (prefers-reduced-motion:reduce){.guide-chat,.guide-chat-fab,.guide-chat-hint,.guide-chat-panel{transition:none;animation:none}}
+@media print{.guide-chat{display:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="wrap"><a class="brand" href="#map-area"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M17 12c3-7 8-8 12-8" fill="none" stroke="#5a7a68" stroke-width="2"/><path d="M17 12C9 5 8 8 17 12" fill="#5a7a68"/><circle cx="15" cy="23" r="10" fill="#c68c60"/><circle cx="30" cy="28" r="6" fill="#d6a67f"/></svg></span><span><span class="eyebrow">DEARMATE FIELD NOTES</span><b>부안 기록여행</b></span></a><button type="button" id="mobile-menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="main-navigation"><span aria-hidden="true">☰</span></button><nav class="nav" id="main-navigation" aria-label="주요 메뉴"><a href="#schedule">일정</a><a href="#routes">추천 코스</a><a href="#places" class="mobile-hide">장소</a><a href="#content" class="mobile-hide">카드뉴스</a><a href="#packing">준비물</a><a href="#weather">날씨</a><button class="btn small ghost print-btn" data-action="print"><i data-icon="print"></i> 인쇄</button><button type="button" id="device-view-menu-toggle" class="btn small view-mode-toggle">PC버전으로 보기</button></nav></div></header>
@@ -97,6 +146,17 @@ html{scroll-padding-top:94px}body{font-size:16px;line-height:1.75}h1,h2,h3{color
 <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-head"><h2 id="reset-title">준비물 체크를 초기화할까요?</h2><button class="dialog-close" aria-label="닫기" data-close="reset-dialog">×</button></div><div class="dialog-body"><p class="small muted">완료 표시만 지웁니다. 직접 추가한 물품은 유지됩니다.</p><div class="row"><button class="btn primary" id="confirm-reset">체크 초기화</button><button class="btn" data-close="reset-dialog">취소</button></div></div></dialog>
 <dialog id="navigation-dialog" aria-labelledby="navigation-title"><div class="dialog-head"><h2 id="navigation-title">내 위치에서 길찾기</h2><button class="dialog-close" aria-label="닫기" data-close="navigation-dialog">×</button></div><div class="dialog-body"><div class="info-mini"><span class="small muted">출발</span><b>현재 위치</b><span class="small muted">도착</span><b id="navigation-destination"></b></div><p id="navigation-message" class="small muted"></p><div class="row"><a id="navigation-open" class="btn primary" hidden>네이버지도 앱 열기</a><button id="navigation-retry" class="btn" hidden>다시 시도</button><button id="navigation-settings" class="btn" hidden>지도 연결 설정</button><a id="navigation-install" class="btn" hidden target="_blank" rel="noopener noreferrer">네이버지도 설치</a></div><p class="small muted" style="margin-top:15px">휴대폰에서는 네이버지도 앱의 위치 권한이 필요합니다. PC에서는 브라우저의 위치 접근을 허용해야 합니다.</p></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="guide-chat" class="guide-chat">
+ <span id="guide-chat-hint" class="guide-chat-hint" hidden>무엇을 찾고 계세요?</span>
+ <section id="guide-chat-panel" class="guide-chat-panel" role="dialog" aria-modal="false" aria-labelledby="guide-chat-title" hidden>
+  <header class="guide-chat-head"><span data-guide-face></span><div><b id="guide-chat-title">감돌이 · 여행 길잡이</b><small>장소·일정·코스를 찾아 드려요</small></div><button type="button" class="guide-chat-close" id="guide-chat-close" aria-label="대화창 닫기">×</button></header>
+  <div class="guide-chat-log" id="guide-chat-log" role="log" aria-live="polite"></div>
+  <div class="guide-chat-quick" id="guide-chat-quick" aria-label="자주 찾는 질문"></div>
+  <form class="guide-chat-form" id="guide-chat-form"><label class="sr-only" for="guide-chat-input">질문 입력</label><input id="guide-chat-input" type="text" maxlength="300" autocomplete="off" placeholder="예: 비 오면 갈 만한 실내 장소?"><button type="submit" id="guide-chat-send">보내기</button></form>
+  <p class="guide-chat-note" id="guide-chat-note">페이지 정보로만 안내하며 틀릴 수 있어요. 이름·연락처 같은 개인정보는 입력하지 마세요.</p>
+ </section>
+ <button type="button" class="guide-chat-fab" id="guide-chat-fab" aria-expanded="false" aria-controls="guide-chat-panel" aria-label="여행 길잡이 감돌이에게 물어보기"><span data-guide-face></span></button>
+</div>
 <noscript><p style="padding:24px">펼치기와 체크 저장, 네이버지도 연결을 위해 브라우저의 JavaScript를 켜 주세요. 공식 첫 집결은 10/24 10:30 부안 청년UP센터, 부안읍 군청길 7입니다.</p></noscript>
 <script>
 'use strict';
@@ -492,6 +552,153 @@ $('#pack-remaining').addEventListener('change',filterPacking);
 
 setup();
 startTripScheduleClock();
+</script>
+<script>
+// 여행 길잡이 캐릭터 챗봇
+// - 자주 찾는 질문 버튼과 단순 검색은 페이지 안에서 바로 처리합니다(비용 0원).
+// - 자유 질문은 /api/chat(Netlify Function → OpenAI)으로 보내고, 연결이 안 되면 페이지 검색으로 대신 안내합니다.
+(()=>{
+ const root=document.getElementById('guide-chat');if(!root)return;
+ const fab=document.getElementById('guide-chat-fab'),panel=document.getElementById('guide-chat-panel'),log=document.getElementById('guide-chat-log');
+ const form=document.getElementById('guide-chat-form'),input=document.getElementById('guide-chat-input'),send=document.getElementById('guide-chat-send');
+ const hint=document.getElementById('guide-chat-hint'),HINT_KEY='dearmate-guide-chat-hint';
+ const canUseAI=location.protocol!=='file:';
+ const history=[];let busy=false,greeted=false;
+
+ // 캐릭터 그림(감 모양, 직접 그린 SVG)
+ const FACE=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 11c1-5 5-7 9-7" fill="none" stroke="#2F766D" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="28" r="17" fill="#E58B45"/><path d="M13 15c4 2 7 2 11-1 4 3 7 3 11 1-2 4-6 6-11 5-5 1-9-1-11-5z" fill="#2F766D"/><circle cx="18" cy="28" r="2.2" fill="#173B57"/><circle cx="30" cy="28" r="2.2" fill="#173B57"/><path d="M20 34c2.5 2.2 5.5 2.2 8 0" fill="none" stroke="#173B57" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="33" r="2.4" fill="#f3b38a"/><circle cx="34" cy="33" r="2.4" fill="#f3b38a"/></svg>`;
+ root.querySelectorAll('[data-guide-face]').forEach(el=>el.outerHTML=FACE);
+
+ // 페이지 구역 이름
+ const SECTIONS={'map-area':'지도','schedule':'이틀 일정','routes':'2일차 추천 코스','places':'장소 목록','weather':'날씨','content':'카드뉴스 기획','questions':'현장 확인 질문','packing':'준비물','sources':'출처'};
+
+ // 자주 찾는 질문: 정해진 답을 페이지 안에서 바로 보여 줌
+ const QUICK=[
+  {label:'첫날 일정',reply:'10/24(토) 일정이에요. 10:30 부안 청년UP센터 집결부터 시작합니다.',chips:[{day:'24'},{section:'schedule'}]},
+  {label:'둘째 날 일정',reply:'10/25(일) 일정이에요. 오전은 조별 자율 여행, 12:30 학당마루 점심입니다.',chips:[{day:'25'},{section:'routes'}]},
+  {label:'숙소',reply:'숙소는 애뜰펜션이에요. 10/24 19:00 체크인입니다.',chips:[{place:'lodging'}]},
+  {label:'카페·쉼',search:'카페 베이커리 쉼'},
+  {label:'비 오는 날 실내',search:'실내 박물관 역사관'},
+  {label:'바다·사진',search:'바다 해변 사진'},
+  {label:'날씨',reply:'여행 날짜의 날씨 예보는 날씨 구역에서 볼 수 있어요.',chips:[{section:'weather'}]},
+  {label:'준비물',reply:'준비물 체크리스트에서 하나씩 체크할 수 있어요. 체크 상태는 이 기기에만 저장됩니다.',chips:[{section:'packing'}]}
+ ];
+
+ // 검색용 동의어(질문 단어 → 데이터에서 찾을 단어)
+ const SYNONYMS={
+  '카페':['카페','베이커리','쉼','제빵'],'빵':['베이커리','제빵'],'커피':['카페'],
+  '밥':['점심','저녁','식사','조식','곰탕'],'점심':['점심'],'저녁':['저녁','바비큐'],'식사':['점심','저녁','조식','식사'],'맛집':['점심','식사'],
+  '바다':['바다','해변','해수욕장','솔섬','채석강'],'해변':['해변','해수욕장'],'노을':['솔섬','바다'],
+  '비':['실내','박물관','역사관'],'실내':['실내','박물관','역사관'],'박물관':['박물관'],
+  '역사':['역사','사찰','박물관','문화'],'절':['사찰','내소사','개암사'],'사찰':['사찰'],
+  '숙소':['숙소','펜션'],'잠':['숙소','펜션'],'주차':['주차'],'산책':['산책','정원','공원'],'시장':['시장'],
+  '체험':['체험','티셔츠'],'사진':['사진','바다'],'폭포':['폭포'],'마을':['마을']
+ };
+ const SECTION_WORDS={weather:['날씨','기온','비 오','예보'],packing:['준비물','짐','챙길','체크리스트'],schedule:['일정','시간표','몇 시','언제'],routes:['코스','동선','오전'],content:['카드뉴스','콘텐츠','기록'],'map-area':['지도'],questions:['질문','확인할'],sources:['출처','자료']};
+ const STOP=/(은|는|이|가|을|를|에|에서|로|으로|도|만|좀|요|어디|있어|있나요|알려줘|추천|해줘|가고|싶어|갈만한|갈 만한|곳|데|할|만한)$/;
+
+ const html=s=>(typeof esc==='function'?esc(s):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+ const placeOf=id=>typeof placeMap!=='undefined'?placeMap.get(id):null;
+ const routeOf=id=>typeof routes!=='undefined'?routes.find(r=>r.id===id):null;
+
+ // 결과 버튼 만들기: 장소 → 지도에서 보기, 코스 → 지도에 동선 표시, 구역 → 해당 위치로 이동
+ function chipHtml(c){
+  if(c.place){const p=placeOf(c.place);return p?`<button type="button" class="guide-chip" data-place="${html(p.id)}" data-guide-go>📍 ${html(p.name)}</button>`:''}
+  if(c.route){const r=routeOf(c.route);return r?`<button type="button" class="guide-chip" data-map-route="${html(r.id)}" data-guide-go>🧭 ${html(r.title)}</button>`:''}
+  if(c.day)return `<button type="button" class="guide-chip" data-day="${html(c.day)}" data-guide-day="${html(c.day)}" data-guide-go>🗓 10.${html(c.day)} 일정 보기</button>`;
+  if(c.section&&SECTIONS[c.section])return `<a class="guide-chip" href="#${html(c.section)}" data-guide-go>↘ ${html(SECTIONS[c.section])}</a>`;
+  return '';
+ }
+
+ function addMessage(role,text,chips=[],note=''){
+  const el=document.createElement('div');el.className='guide-msg '+role;
+  const buttons=chips.map(chipHtml).filter(Boolean).join('');
+  el.innerHTML=html(text)+(buttons?`<div class="guide-chips">${buttons}</div>`:'')+(note?`<small>${html(note)}</small>`:'');
+  log.appendChild(el);log.scrollTop=log.scrollHeight;return el;
+ }
+
+ // 페이지 데이터 안에서 단어로 찾기(AI 없이 동작)
+ function localSearch(text){
+  const q=text.toLowerCase();
+  const words=q.split(/[\s,.?!·]+/).map(w=>w.replace(STOP,'')).filter(w=>w.length>=1);
+  const terms=new Set();
+  for(const w of words){if(w.length>=2)terms.add(w);for(const [key,list] of Object.entries(SYNONYMS))if(w.includes(key))list.forEach(t=>terms.add(t))}
+  const scored=(typeof places!=='undefined'?places:[]).map(p=>{const hay=[p.name,p.kind,p.note,p.address].join(' ').toLowerCase();let s=0;for(const t of terms){if(p.name.toLowerCase().includes(t))s+=3;else if((p.kind||'').toLowerCase().includes(t))s+=2;else if(hay.includes(t))s+=1}return {p,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+  const routeHits=(typeof routes!=='undefined'?routes:[]).filter(r=>[...terms].some(t=>t.length>=2&&[r.title,r.subtitle,r.theme].join(' ').toLowerCase().includes(t))).slice(0,2);
+  const sectionHits=Object.entries(SECTION_WORDS).filter(([,list])=>list.some(w=>q.includes(w))).map(([id])=>id).slice(0,2);
+  const chips=[...scored.map(x=>({place:x.p.id})),...routeHits.map(r=>({route:r.id})),...sectionHits.map(id=>({section:id}))];
+  if(!chips.length)return {reply:'페이지에서 딱 맞는 곳을 찾지 못했어요. 장소 이름이나 “카페”, “바다”, “실내”처럼 짧은 단어로 다시 물어봐 주시거나 아래 버튼을 눌러 보세요.',chips:[{section:'places'},{section:'routes'}]};
+  const names=scored.map(x=>x.p.name);
+  return {reply:names.length?`페이지에서 찾은 곳이에요: ${names.join(', ')}. 버튼을 누르면 지도에서 보여 드려요.`:'관련 내용을 찾았어요. 버튼을 눌러 이동해 보세요.',chips};
+ }
+
+ // 자유 질문 → 서버 함수(OpenAI) 호출, 실패하면 페이지 검색으로 대신 답함
+ async function ask(question){
+  if(busy)return;busy=true;send.disabled=true;
+  addMessage('user',question);
+  const typing=addMessage('bot typing','감돌이가 찾아보는 중…');
+  let result=null,note='';
+  if(canUseAI){
+   try{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+    const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question,history:history.slice(-6)}),signal:controller.signal});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&data.reply){result={reply:data.reply,chips:[...(data.places||[]).map(id=>({place:id})),...(data.routes||[]).map(id=>({route:id})),...(data.sections||[]).map(id=>({section:id}))]};note='AI 답변 · 틀릴 수 있으니 현장 안내를 우선해 주세요.'}
+    else if(res.status===429)note='질문이 많아 잠시 AI 대신 페이지 검색으로 안내해요.';
+    else if(res.status===503||res.status===404||res.status===405)note='AI 연결 전이라 페이지 검색 결과로 안내해요.';
+    else note='AI 연결이 원활하지 않아 페이지 검색 결과로 안내해요.';
+   }catch{note='AI 연결이 원활하지 않아 페이지 검색 결과로 안내해요.'}
+  }
+  if(!result){result=localSearch(question);if(!canUseAI)note='';}
+  typing.remove();
+  addMessage('bot',result.reply,result.chips,note);
+  history.push({role:'user',content:question},{role:'assistant',content:result.reply});
+  busy=false;send.disabled=false;input.focus();
+ }
+
+ function runQuick(item){
+  addMessage('user',item.label);
+  const r=item.search?localSearch(item.search):{reply:item.reply,chips:item.chips};
+  addMessage('bot',r.reply,r.chips);
+ }
+
+ function openChat(){
+  panel.hidden=false;fab.setAttribute('aria-expanded','true');hint.hidden=true;
+  if(!greeted){greeted=true;addMessage('bot','안녕하세요, 감돌이예요! 찾는 장소나 일정을 물어보시면 페이지에서 바로 찾아 드릴게요. 아래 버튼으로 시작해도 좋아요.')}
+  setTimeout(()=>input.focus(),30);
+ }
+ function closeChat(){panel.hidden=true;fab.setAttribute('aria-expanded','false');fab.focus()}
+
+ document.getElementById('guide-chat-quick').innerHTML=QUICK.map((q,i)=>`<button type="button" class="guide-chip" data-guide-quick="${i}">${html(q.label)}</button>`).join('');
+ fab.addEventListener('click',()=>panel.hidden?openChat():closeChat());
+ document.getElementById('guide-chat-close').addEventListener('click',closeChat);
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape')closeChat()});
+ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';ask(q)});
+ panel.addEventListener('click',e=>{
+  const quick=e.target.closest('[data-guide-quick]');if(quick)runQuick(QUICK[Number(quick.dataset.guideQuick)]);
+  const go=e.target.closest('[data-guide-go]');if(!go)return;
+  // 장소·코스 버튼은 페이지의 기존 기능(지도 이동)이 처리하고, 여기서는 화면 이동만 보조
+  if(go.dataset.guideDay)setTimeout(()=>document.getElementById('schedule')?.scrollIntoView({behavior:'smooth',block:'start'}),0);
+  if(window.matchMedia('(max-width:620px)').matches)setTimeout(closeChat,0);
+ });
+
+ // 첫 방문에만 말풍선 한 번 띄우기
+ let seen=false;try{seen=localStorage.getItem(HINT_KEY)==='1'}catch{}
+ if(!seen){setTimeout(()=>{if(panel.hidden){hint.hidden=false;setTimeout(()=>hint.hidden=true,6000)}},2500);try{localStorage.setItem(HINT_KEY,'1')}catch{}}
+
+ // 지도 오른쪽 아래 확대·축소 버튼을 가리면 캐릭터를 왼쪽으로 옮김
+ const maps=['#naver-map','#day-route-map'].map(s=>document.querySelector(s)).filter(Boolean);
+ let frame=0;
+ function avoidMaps(){
+  frame=0;const m=window.innerWidth<=620?14:20,size=60;
+  const fabBox={left:window.innerWidth-m-size,right:window.innerWidth-m,top:window.innerHeight-m-size,bottom:window.innerHeight-m};
+  const hit=maps.some(el=>{const r=el.getBoundingClientRect();if(!r.width)return false;const zone={left:r.right-80,right:r.right,top:r.bottom-170,bottom:r.bottom};return zone.left<fabBox.right&&zone.right>fabBox.left&&zone.top<fabBox.bottom&&zone.bottom>fabBox.top});
+  root.classList.toggle('avoid-map',hit&&panel.hidden);
+ }
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(avoidMaps)};
+ window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);fab.addEventListener('click',schedule);avoidMaps();
+})();
 </script>
 <script>
 // Switch the existing responsive styles without a second app or storage origin.
